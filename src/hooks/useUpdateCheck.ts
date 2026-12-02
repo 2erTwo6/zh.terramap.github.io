@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getNativeVersion, isNative } from '../lib/native';
+import { getNativeVersion, isNative, sitePageUrl } from '../lib/native';
 import { compareVersions, type VersionInfo } from '../lib/version';
 
 /** How often to poll for a newer version, in milliseconds. */
@@ -42,11 +42,15 @@ async function fetchVersionInfo(): Promise<VersionInfo | null> {
   if (cached) return cached;
 
   try {
-    // No `ts` cache-buster and no `no-store`: version.json is served with
-    // `max-age=0, must-revalidate`, so the browser can revalidate it with a
-    // cheap conditional request, and the throttle above usually skips it.
-    const url = `${__BASE_URL__}version.json`;
-    const res = await fetch(url, { cache: 'no-cache' });
+    // Natively this is the live site's copy (which allows cross-origin
+    // requests) -- the bundled copy would always match the installed app.
+    const base = isNative() ? sitePageUrl('version.json') : `${__BASE_URL__}version.json`;
+    // The web app relies on `max-age=0, must-revalidate` plus the throttle
+    // above, so revalidation is cheap and usually skipped entirely. The native
+    // app hits the live site directly, so skip its HTTP cache with a
+    // cache-buster; the throttle still keeps that to one request per window.
+    const url = isNative() ? `${base}?ts=${Date.now()}` : base;
+    const res = await fetch(url, { cache: isNative() ? 'no-store' : 'no-cache' });
     if (!res.ok) return null;
     const info = (await res.json()) as VersionInfo;
     writeThrottled(info);
@@ -61,9 +65,9 @@ async function fetchVersionInfo(): Promise<VersionInfo | null> {
  *
  * - Web: compares the deployed commit hash against the one baked into this
  *   build. A mismatch means a newer build has been deployed → reload to update.
- * - Native: the app loads its frontend live from the site, so only the native
- *   shell can be out of date. Compares the latest released native version
- *   against the installed one → download the new app.
+ * - Native: the frontend is bundled into the app, so updates ship as new
+ *   native releases. Compares the latest released native version against the
+ *   installed one → download the new app. Offline, the check quietly fails.
  *
  * Returns the update type once detected, otherwise null.
  */

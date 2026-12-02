@@ -16,17 +16,24 @@ import { useBlockNames } from '../hooks/useBlockNames';
 import useThemeMenuItems from '../hooks/useThemeMenuItems';
 import { useThemeName } from '../hooks/useThemeName';
 import { getShortcutByHandler } from '../lib/keyboardShortcuts';
+import { pylonName, type Pylon } from '../lib/pylons';
+import { sitePageUrl } from '../lib/native';
 import { truncateString } from '../lib/string';
 import { DONATE_URL, GITHUB_URL } from '../lib/support';
 import type { BlockSet, WorldNpc } from '../types/settings';
 import LanguageDropdown from './LanguageDropdown';
+import { MaskOpacitySlider } from './MaskOpacitySlider';
 import ToolbarButton, { ShortcutLabel } from './ToolbarButton';
 
 // The static guide pages in public/.
 const GUIDES = [
   { href: 'find-shimmer.html', labelKey: 'guide_find_shimmer' },
   { href: 'find-enchanted-sword.html', labelKey: 'guide_find_enchanted_sword' },
+  { href: 'find-life-crystals.html', labelKey: 'guide_find_life_crystals' },
+  { href: 'find-shadow-orbs.html', labelKey: 'guide_find_shadow_orbs' },
+  { href: 'find-floating-islands.html', labelKey: 'guide_find_floating_islands' },
   { href: 'world-files.html', labelKey: 'guide_world_files' },
+  { href: 'troubleshooting.html', labelKey: 'troubleshooting' },
 ] as const;
 
 export interface DirectoryFiles { worldFiles: File[], mapFiles: File[] };
@@ -36,9 +43,11 @@ interface NavbarProps {
   infoPaneOpen: boolean;
   isHighlighting: boolean;
   isWorldLoading: boolean;
+  maskOpacity: number;
   checkingNative: boolean;
   nativeAvailable?: boolean;
   npcs: WorldNpc[];
+  pylons: Pylon[];
   isTileExplored: (x: number, y: number) => boolean;
   onChooseWorld: () => void;
   onClearHighlight: () => void;
@@ -47,6 +56,7 @@ interface NavbarProps {
   onHighlightAll: () => void;
   onNextBlock: () => void;
   onOpenBlocks: () => void;
+  onOpenWorld: () => void;
   onPrevBlock: () => void;
   onReloadWorld: () => void;
   onResetZoom: () => void;
@@ -57,8 +67,11 @@ interface NavbarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   setInfoPaneOpen: (value: boolean) => void;
+  setMaskOpacity: (value: number) => void;
   sets: BlockSet[];
+  setShowPylons: (value: boolean) => void;
   setShowWires: (value: boolean) => void;
+  showPylons: boolean;
   showWires: boolean;
   worldFileInputRef: React.RefObject<HTMLInputElement | null>;
   worldLoaded: boolean;
@@ -70,9 +83,11 @@ export function Navbar({
   infoPaneOpen,
   isHighlighting,
   isWorldLoading,
+  maskOpacity,
   checkingNative,
   nativeAvailable,
   npcs,
+  pylons,
   isTileExplored,
   onChooseWorld,
   onClearHighlight,
@@ -81,6 +96,7 @@ export function Navbar({
   onHighlightAll,
   onNextBlock,
   onOpenBlocks,
+  onOpenWorld,
   onPrevBlock,
   onReloadWorld,
   onResetZoom,
@@ -91,8 +107,11 @@ export function Navbar({
   onZoomIn,
   onZoomOut,
   setInfoPaneOpen,
+  setMaskOpacity,
   sets,
+  setShowPylons,
   setShowWires,
+  showPylons,
   showWires,
   worldFileInputRef,
   worldLoaded,
@@ -103,8 +122,11 @@ export function Navbar({
   const { t } = useTranslation();
   const names = useBlockNames();
 
+  // Each change handler clears its input afterwards: otherwise picking the same
+  // file again (e.g. to load a newer save) isn't a change, and nothing happens.
   const handleWorldFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (file) onWorldFileSelect(file);
   };
 
@@ -119,10 +141,11 @@ export function Navbar({
   };
 
   const handleDirectoryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-    const worldFiles = dedupeByPath(Array.from(files).filter(f => /\.wld$/.test(f.name)));
-    const mapFiles = dedupeByPath(Array.from(files).filter(f => f.name.endsWith('.map')));
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (!files.length) return;
+    const worldFiles = dedupeByPath(files.filter(f => /\.wld$/.test(f.name)));
+    const mapFiles = dedupeByPath(files.filter(f => f.name.endsWith('.map')));
     onWorldFilesFromDirectory({ worldFiles, mapFiles });
   };
 
@@ -135,6 +158,14 @@ export function Navbar({
       onClick: () => onGoToTile({ x: npc.x, y: npc.y }),
     };
   }).sort(firstBy('label'));
+
+  const pylonMenuItems: MenuProps['items'] = pylons.map((pylon, i) => ({
+    key: `pylon-${i}`, // the NPC items in the same menu use numeric keys
+    label: names.tile(pylonName(pylon.kind)),
+    disabled: !isTileExplored(pylon.x, pylon.y),
+    // The middle of the 3x4 pylon, so the selected tile is the pylon itself.
+    onClick: () => onGoToTile({ x: pylon.x + 1, y: pylon.y + 2 }),
+  })).sort(firstBy('label'));
 
   const setMenuItems: MenuProps['items'] = sets.map((set, i) => ({
     key: i,
@@ -161,7 +192,7 @@ export function Navbar({
           <ToolbarButton
             loading={isWorldLoading}
             shortcutHandler="onOpenWorld"
-            onClick={() => worldFileInputRef.current?.click()}>
+            onClick={onOpenWorld}>
             {typeof worldProperties.name === 'string'
               ? <span title={worldProperties.name}>
                 {truncateString(worldProperties.name)}
@@ -277,6 +308,12 @@ export function Navbar({
                     children: npcMenuItems
                   },
                   {
+                    key: "Pylons",
+                    label: t('pylons'),
+                    disabled: pylons.length === 0,
+                    children: pylonMenuItems
+                  },
+                  {
                     key: "Theme",
                     label: t('theme'),
                     children: themeMenuItems
@@ -289,6 +326,19 @@ export function Navbar({
                         <Switch checked={showWires} size="small" />
                       </Space>,
                     onClick: () => setShowWires(!showWires)
+                  },
+                  {
+                    key: 'onTogglePylons',
+                    label:
+                      <Space size="small">
+                        <ShortcutLabel handler="onTogglePylons" />
+                        <Switch checked={showPylons} size="small" />
+                      </Space>,
+                    onClick: () => setShowPylons(!showPylons)
+                  },
+                  {
+                    key: 'maskOpacity',
+                    label: <MaskOpacitySlider value={maskOpacity} onChange={setMaskOpacity} />,
                   }
                 ]
               }}>
@@ -362,7 +412,7 @@ export function Navbar({
             {
               key: 'about',
               label: (
-                <a href="about.html" target="_blank" rel="noopener noreferrer">
+                <a href={sitePageUrl('about.html')} target="_blank" rel="noopener noreferrer">
                   {t('about')}
                 </a>
               ),
@@ -374,7 +424,7 @@ export function Navbar({
               children: GUIDES.map(({ href, labelKey }) => ({
                 key: href,
                 label: (
-                  <a href={href} target="_blank" rel="noopener noreferrer">
+                  <a href={sitePageUrl(href)} target="_blank" rel="noopener noreferrer">
                     {t(labelKey)}
                   </a>
                 ),

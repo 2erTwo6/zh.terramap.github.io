@@ -33,6 +33,33 @@ TerraMap 是一款适用于 Terraria 1.4.5 的交互式世界地图查看器。�
 
 ## 赞助
 
+## 发布前手动测试
+
+自动化测试无法覆盖浏览器和操作系统处理真实文件的方式：浏览器权限提示、受保护的文件夹，以及磁盘上被改动的文件。在发布涉及打开、加载或重新加载世界的版本之前，请手动检查以下内容。
+
+请使用 Terraria **默认存档文件夹**里的世界，不要用复制到别处的副本：Chrome 会阻止某些文件 API 访问其中一些文件夹。
+
+| 系统 | 本地世界 | Steam 云世界 |
+|---|---|---|
+| macOS | `~/Library/Application Support/Terraria/Worlds` | `~/Library/Application Support/Steam/userdata/<id>/105600/remote/worlds` |
+| Windows | `Documents\My Games\Terraria\Worlds` | `C:\Program Files (x86)\Steam\userdata\<id>\105600\remote\worlds` |
+| Linux | `~/.local/share/Terraria/Worlds` | `~/.local/share/Steam/userdata/<id>/105600/remote/worlds` |
+
+测试范围：
+
+- Chrome（或 Edge）里的网页版
+- macOS 上 Safari 里的网页版
+- Firefox 里的网页版
+- macOS 和 Windows 上的原生客户端
+
+逐项检查：
+
+- [ ] **打开世界文件**能打开本地世界和 Steam 云世界。
+- [ ] **打开文件夹**能打开 Worlds 文件夹，并同时加载玩家地图。
+- [ ] **拖放**能打开世界文件。
+- [ ] 在 Terraria 里保存世界后点 **重新加载**，能加载新的存档。如果浏览器无法再次读取该文件，会提示你重新打开，从那里打开也能正常工作。
+- [ ] Terraria 保存后再次打开**同一个文件**，能加载新的存档。
+
 ## 原生客户端发布流程
 
 以下为上游仓库的英文原文（本汉化分支的发布方式与上游一致）。
@@ -48,8 +75,8 @@ The native (Tauri-based) desktop app is built and released by [.github/workflows
 
 - **Tagged release**: push a tag matching `native-v*`, e.g.:
   ```
-  git tag native-v0.2.0
-  git push origin native-v0.2.0
+  git tag native-v0.1.12
+  git push origin native-v0.1.12
   ```
   This builds, signs, and publishes a GitHub Release named `TerraMap Native App 0.2.0`.
 - **Manual dry run**: run the workflow via `workflow_dispatch` in the Actions tab and leave the `tag` input blank. This builds all platform artifacts without setting a version or publishing a release, useful for verifying the build still works.

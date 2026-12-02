@@ -112,6 +112,6 @@ describe('block sets', () => {
     // biomeByTileType indexes sets positionally, since names are localized.
     expect(sets[1].name).toBe('Corruption Blocks');
     expect(sets[2].name).toBe('Crimson Blocks');
-    expect(sets[4].name).toBe('Hallow Blocks');
+    expect(sets[5].name).toBe('Hallow Blocks');
   });
 });

@@ -17,7 +17,8 @@ const biomeByTileType = (() => {
   const map = new Uint8Array(1024);
   // Looked up by position rather than by name: sets.ts names are localized at
   // display time, so matching on the English name would silently stop working
-  // in any translated build. The indices are fixed by the order in sets.ts.
+  // in any translated build. The indices are fixed by the order in sets.ts and
+  // are guarded by blockNames.test.ts.
   const tag = (setIndex: number, biome: number) => {
     const set = sets[setIndex];
     if (!set) return;
@@ -27,7 +28,7 @@ const biomeByTileType = (() => {
   };
   tag(1, BIOME_CORRUPT);
   tag(2, BIOME_CRIMSON);
-  tag(4, BIOME_HALLOW);
+  tag(5, BIOME_HALLOW);
   return map;
 })();
 
@@ -47,7 +48,20 @@ interface WorldRecord {
 }
 
 self.addEventListener('message', function (e: MessageEvent<File>) {
-  start(e.data);
+  try {
+    start(e.data);
+  } catch (error) {
+    // Report failures (e.g. a NotReadableError because the file changed on disk
+    // since it was picked) instead of leaving the page waiting forever.
+    console.error(error);
+    const { name, message } = (error ?? {}) as { name?: unknown; message?: unknown };
+    self.postMessage({
+      error: {
+        name: typeof name === 'string' ? name : 'Error',
+        message: typeof message === 'string' ? message : String(error),
+      },
+    });
+  }
 }, false);
 
 const start = function (file: File): void {

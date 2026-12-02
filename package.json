@@ -1,6 +1,6 @@
 {
   "name": "terramap.github.io",
-  "version": "0.1.11",
+  "version": "0.1.13",
   "description": "TerraMap is an interactive Terraria v1.4.5 world map viewer that loads quickly and lets you pan, zoom, find blocks, ores, items in chests, dungeons, NPCs, etc.",
   "type": "module",
   "scripts": {
@@ -16,39 +16,42 @@
     "perf": "NODE_OPTIONS=--max-old-space-size=8192 vitest run -c vitest.perf.config.ts --reporter=verbose",
     "block-names": "node scripts/generate-block-names.ts",
     "native": "npx tauri dev --config native/tauri.conf.json",
-    "native:build": "npx tauri build --config native/tauri.conf.json"
+    "native:build": "npx tauri build --config native/tauri.conf.json",
+    "native:update": "npm update && cargo update --manifest-path native/Cargo.toml && npx tauri info",
+    "native:audit": "npm audit; cargo audit --file native/Cargo.lock"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^9.39.4",
-    "@tauri-apps/cli": "~2.12.3",
+    "@tauri-apps/cli": "^2.12.3",
     "@types/file-saver": "^2.0.7",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.13.0",
+    "globals": "^17.14.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.0",
-    "vite": "^8.3.4",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.72.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
   },
   "dependencies": {
     "@panzoom/panzoom": "^4.6.2",
-    "@tauri-apps/api": "~2.12.4",
-    "@tauri-apps/plugin-opener": "~2.7.1",
-    "antd": "^6.6.7",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@tauri-apps/plugin-opener": "^2.7.1",
+    "antd": "^6.7.0",
     "color-convert": "^3.1.3",
     "file-saver": "^2.0.5",
-    "i18next": "^26.5.3",
+    "i18next": "^26.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^17.1.0",
+    "react-i18next": "^17.1.13",
     "thenby": "^1.4.1"
   },
   "engines": {

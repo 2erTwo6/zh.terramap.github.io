@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>泰拉瑞亚世界无法加载？| TerraMap 故障排查</title>
+  <meta name="description"
+    content="解决 Terraria 世界在 TerraMap 中无法加载的问题：Terraria 更新后刷新、检查文件类型、模组世界与主机世界，以及如何报告问题。">
+  <meta name="author" content="Jason Coon">
+  <link rel="icon" href="favicon.ico">
+  <link rel="canonical" href="https://tr.xn--p8rt33c.top/troubleshooting.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TerraMap">
+  <meta property="og:url" content="https://tr.xn--p8rt33c.top/troubleshooting.html">
+  <meta property="og:title" content="世界无法加载？TerraMap 故障排查">
+  <meta property="og:description"
+    content="解决 Terraria 世界在 TerraMap 中无法加载的问题：Terraria 更新后刷新、检查文件类型、模组世界与主机世界，以及如何报告问题。">
+  <meta property="og:image" content="https://tr.xn--p8rt33c.top/resources/images/app-overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="resources/css/site.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="resources/images/TerraMap32.png" alt="">TerraMap</a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="about.html">功能</a>
+        <a href="native.html">桌面版</a>
+        <a href="guides.html">指南</a>
+        <a class="btn btn-primary btn-sm" href="index.html">打开 TerraMap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="wrap prose hero">
+      <p class="eyebrow">帮助</p>
+      <h1>世界无法加载？TerraMap 故障排查</h1>
+      <p class="lead">如果地图一直空白、加载不完，或者显示不正常，下面这些方法通常能解决。</p>
+
+      <h2 id="refresh">1. Terraria 更新后刷新</h2>
+      <p>当 Terraria 更新时，它的世界文件有时会变化，TerraMap 也需要更新才能读取。TerraMap
+        通常很快就能跟上，但你的浏览器可能仍在运行旧版本。</p>
+      <ul>
+        <li><b>网页版：</b>刷新页面。如果 TerraMap 显示<b>有可用更新</b>的提示，点<b>重新加载</b>。
+          如果还不行，请强制刷新：Windows 和 Linux 上按 <kbd>Ctrl</kbd>+<kbd>F5</kbd>，Mac 上按
+          <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>。</li>
+        <li><b>桌面版：</b>安装<a href="native.html">最新版本</a>。有新版本时应用会提示你。</li>
+      </ul>
+
+      <h2 id="file">2. 确认它是世界文件</h2>
+      <p>TerraMap 打开的是 Terraria 世界文件，扩展名为 <code>.wld</code>。Terraria 文件夹里的其他文件不行：</p>
+      <ul>
+        <li><code>.wld.bak</code> 是世界文件的备份。要打开它，请复制一份，并把副本改成以 <code>.wld</code> 结尾。</li>
+        <li><code>.plr</code> 是角色文件，<code>.map</code> 是角色的已探索地图。想用角色的地图做无剧透查看，
+          请用<b>打开文件夹</b>打开整个 <code>Terraria</code> 文件夹，然后在里面选择世界和角色。</li>
+        <li><code>.twld</code> 保存 tModLoader 的模组数据。请改为打开它旁边的 <code>.wld</code> 文件。</li>
+      </ul>
+      <p>不知道世界文件在哪？见<a href="world-files.html">泰拉瑞亚世界文件保存在哪里</a>。</p>
+
+      <h2 id="platforms">3. 检查世界来自哪里</h2>
+      <ul>
+        <li><b>PC、Mac 和 Linux</b>（Steam 或 GOG）：支持，直到最新的 Terraria 版本。</li>
+        <li><b>Android：</b>可以通过 USB 把世界复制到电脑。见<a href="world-files.html#mobile">手机世界文件</a>。</li>
+        <li><b>主机</b>（Switch、PlayStation、Xbox）：不支持。主机存档通常无法从主机中复制出来，
+          而且 Switch 世界使用不同的文件格式。如果你有 Switch 世界文件，请把它附加到
+          <a href="https://github.com/TerraMap/terramap.github.io/issues/52">issue #52</a> 帮助添加支持。</li>
+      </ul>
+
+      <h2 id="modded">4. 模组世界（tModLoader）</h2>
+      <p>TerraMap 显示 tModLoader 世界的原版部分。模组添加的方块、墙壁和物品不会显示，所以那些区域看起来是空的。
+        tModLoader 把它的世界放在自己的文件夹里：</p>
+      <ul>
+        <li><b>Windows：</b><code>%USERPROFILE%\Documents\My Games\Terraria\tModLoader\Worlds</code></li>
+        <li><b>macOS：</b><code>~/Library/Application Support/Terraria/tModLoader/Worlds</code></li>
+        <li><b>Linux：</b><code>~/.local/share/Terraria/tModLoader/Worlds</code></li>
+      </ul>
+      <p>桌面版的世界列表目前还不包含 tModLoader 世界，请用<b>打开世界文件</b>来打开它们。</p>
+
+      <h2 id="windows-app">5. 还在用旧的 Windows 应用？</h2>
+      <p>TerraMap for Windows 已不再更新，无法打开 Terraria v1.4.5.7 及以后的世界。请改用
+        <a href="index.html">浏览器里的 TerraMap</a> 或<a href="native.html">桌面版</a>。</p>
+
+      <h2 id="report">仍然卡住？报告问题</h2>
+      <p>修复加载问题最快的方法就是分享世界文件，这样 bug 才能被复现。
+        <a href="https://github.com/TerraMap/terramap.github.io/issues/new">在 GitHub 上开一个 issue</a>，并包括：</p>
+      <ul>
+        <li>世界文件，打包成 zip。GitHub 只接受特定文件类型，所以请先把 <code>.wld</code> 文件放进 <code>.zip</code>。</li>
+        <li>你的 Terraria 版本，以及世界是否装了模组。</li>
+        <li>你用的是网页版还是桌面版，以及一张你看到画面的截图。</li>
+      </ul>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="index.html">打开 TerraMap</a>
+        <a class="btn" href="https://github.com/TerraMap/terramap.github.io/issues/new">报告问题</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <h4>TerraMap</h4>
+          <ul>
+            <li><a href="index.html">打开 TerraMap</a></li>
+            <li><a href="about.html">功能</a></li>
+            <li><a href="native.html">桌面版</a></li>
+            <li><a href="troubleshooting.html">故障排查</a></li>
+            <li><a href="windows.html">旧版 Windows 应用</a></li>
+            <li><a href="https://github.com/2erTwo6/zh.terramap.github.io/commits/master">最近更新</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>指南</h4>
+          <ul>
+            <li><a href="world-files.html">世界文件位置</a></li>
+            <li><a href="find-shimmer.html">查找微光</a></li>
+            <li><a href="find-enchanted-sword.html">查找附魔剑</a></li>
+            <li><a href="find-life-crystals.html">查找生命水晶</a></li>
+            <li><a href="find-shadow-orbs.html">查找暗影珠和猩红之心</a></li>
+            <li><a href="find-floating-islands.html">查找浮空岛</a></li>
+          </ul>
+        </div>
+        <div class="footer-support">
+          <h4>支持 TerraMap</h4>
+          <p>TerraMap 免费且开源。如果它对你有帮助，欢迎支持它的开发。</p>
+          <div class="btn-row">
+            <a class="btn btn-sm" href="https://www.paypal.com/donate/?hosted_button_id=BBGT962BZTLWQ">捐助</a>
+            <a class="btn btn-sm" href="https://github.com/terramap/terramap.github.io">在 GitHub 上点星</a>
+          </div>
+        </div>
+      </div>
+      <p class="copyright">TerraMap &copy; 2015&ndash;2026 <a href="https://github.com/jasoncoon">Jason Coon</a>。
+        与 Re-Logic 无关。Terraria 是 Re-Logic 的商标。</p>
+    </div>
+  </footer>
+</body>
+
+</html>

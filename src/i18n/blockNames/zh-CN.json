@@ -10924,10 +10924,12 @@
     "Corruption Blocks": "腐化方块",
     "Crimson Blocks": "猩红方块",
     "Enchanted Items": "附魔物品",
+    "Floating Islands": "浮空岛",
     "Hallow Blocks": "神圣方块",
     "Item Spawning Statues": "生成物品的雕像",
     "Life Crystals & Fruit": "生命水晶与生命果",
     "Locked Chests": "上锁的宝箱",
+    "Shadow Orbs & Crimson Hearts": "暗影珠和猩红之心",
     "Spider Caves": "蜘蛛洞"
   },
   "prefixFormat": "‹{PrefixName}›{ItemName}",
